@@ -1,0 +1,4 @@
+.venv/
+CALF/datasets/
+CALF/assets/
+results/raw/
