@@ -1,3 +1,8 @@
+# Modified from the original CALF: M4 forecasts go to one folder per --des (e.g. per seed),
+# and the final M4 scores are appended to --metrics_path as JSON.
+# Also in data_provider/data_loader.py and utils/m4_summary.py: M4's variable-length series
+# are kept as lists (or object arrays only when lengths differ), because NumPy >= 1.24
+# refuses to build ragged arrays implicitly.
 from data_provider.data_factory import data_provider
 from data_provider.m4 import M4Meta
 from exp.exp_basic import Exp_Basic
@@ -13,6 +18,7 @@ import time
 import warnings
 import numpy as np
 import pandas
+import json
 
 warnings.filterwarnings('ignore')
 
@@ -224,7 +230,7 @@ class Exp_Short_Term_Forecast(Exp_Basic):
         print('test shape:', preds.shape)
 
         # result save
-        folder_path = './m4_results/' + self.args.model + '/'
+        folder_path = './m4_results/' + self.args.model + '_' + self.args.des + '/'
         if not os.path.exists(folder_path):
             os.makedirs(folder_path)
 
@@ -235,7 +241,7 @@ class Exp_Short_Term_Forecast(Exp_Basic):
         forecasts_df.to_csv(folder_path + self.args.seasonal_patterns + '_forecast.csv')
 
         print(self.args.model)
-        file_path = './m4_results/' + self.args.model + '/'
+        file_path = folder_path
         if 'Weekly_forecast.csv' in os.listdir(file_path) \
                 and 'Monthly_forecast.csv' in os.listdir(file_path) \
                 and 'Yearly_forecast.csv' in os.listdir(file_path) \
@@ -249,6 +255,12 @@ class Exp_Short_Term_Forecast(Exp_Basic):
             print('mape:', mape)
             print('mase:', mase)
             print('owa:', owa_results)
+            scores = {'smape': smape_results, 'owa': owa_results, 'mape': mape, 'mase': mase}
+            scores = {k: {g: float(v) for g, v in d.items()} for k, d in scores.items()}
+            with open(self.args.metrics_path, 'a') as out:
+                out.write(json.dumps({'task': 'short_term_forecast', 'source': 'm4', 'target': 'm4',
+                                      'des': self.args.des, 'seed': self.args.seed, **scores,
+                                      'args': {k: v for k, v in vars(self.args).items() if k != 'frequency_map'}}) + '\n')
         else:
             print('After all 6 tasks are finished, you can calculate the averaged index')
         return

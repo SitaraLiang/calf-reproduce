@@ -25,8 +25,17 @@ from data_provider.m4 import M4Meta
 import os
 
 
+def stack(series):
+    series = [np.asarray(s) for s in series]
+    if len({len(s) for s in series}) == 1:
+        return np.stack(series)
+    out = np.empty(len(series), dtype=object)
+    out[:] = series
+    return out
+
+
 def group_values(values, groups, group_name):
-    return np.array([v[~np.isnan(v)] for v in values[groups == group_name]])
+    return stack([v[~np.isnan(v)] for v in values[groups == group_name]])
 
 
 def mase(forecast, insample, outsample, frequency):
@@ -64,7 +73,7 @@ class M4Summary:
         grouped_owa = OrderedDict()
 
         naive2_forecasts = pd.read_csv(self.naive_path).values[:, 1:].astype(np.float32)
-        naive2_forecasts = np.array([v[~np.isnan(v)] for v in naive2_forecasts])
+        naive2_forecasts = stack([v[~np.isnan(v)] for v in naive2_forecasts])
 
         model_mases = {}
         naive2_smapes = {}
