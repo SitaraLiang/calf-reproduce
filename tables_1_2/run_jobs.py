@@ -10,13 +10,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CODE = HERE.parent / "tables_3_4" / "CALF"
 LOGS = HERE / "logs"
+CHECKPOINTS = Path(os.environ.get("CALF_CHECKPOINTS", f"/tmp/{os.environ.get('USER', 'calf')}_calf_checkpoints"))
 
 
 def run(job):
     log, done = LOGS / f"{job['id']}.log", LOGS / f"{job['id']}.done"
     if done.exists():
         return job["id"], "skipped"
-    checkpoints = CODE / "checkpoints" / job["id"]
+    checkpoints = CHECKPOINTS / job["id"]
     start = time.time()
     with open(log, "w") as out:
         env = {**os.environ, "PYTHONUNBUFFERED": "1"}
