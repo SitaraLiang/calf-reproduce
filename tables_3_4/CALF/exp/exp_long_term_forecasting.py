@@ -106,7 +106,13 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             train_loss = np.average(train_loss)
 
             vali_loss = self.vali(vali_data, vali_loader, criterion)
-            test_loss = self.vali(test_data, test_loader, criterion)
+            if self.args.epoch_test:
+                test_loss = self.vali(test_data, test_loader, criterion)
+            else:
+                # The test pass only prints a loss; iterating its DataLoader draws one random number,
+                # so draw it here too to keep training identical to the official run.
+                torch.empty((), dtype=torch.int64).random_()
+                test_loss = float('nan')
 
             print("Epoch: {0}, Steps: {1} | Train Loss: {2:.7f} Vali Loss: {3:.7f} Test Loss: {4:.7f}".format(
                 epoch + 1, train_steps, train_loss, vali_loss, test_loss))

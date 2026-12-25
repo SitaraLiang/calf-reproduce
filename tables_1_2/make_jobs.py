@@ -19,7 +19,7 @@ COMMON = {
     "is_training": 1, "model": "CALF", "d_model": 768, "n_heads": 4, "d_ff": 768, "dropout": 0.3,
     "gpt_layers": 6, "itr": 1, "r": 8, "lora_alpha": 32, "lora_dropout": 0.1, "num_workers": 0,
     "word_embedding_path": "assets/wte_pca_500.pt", "gpt_path": "assets/gpt2_6l",
-    "metrics_path": METRICS,
+    "metrics_path": METRICS, "epoch_test": 0,
 }
 
 # From scripts/long_term_forecasting/*.sh. tmax 20 and cos 1 are the run.py defaults.

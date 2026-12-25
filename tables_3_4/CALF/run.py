@@ -123,6 +123,7 @@ if __name__ == '__main__':
     parser.add_argument('--gpt_path', type=str, default='gpt2')
     parser.add_argument('--train_drop_last', type=int, default=1)
     parser.add_argument('--vali_eval', type=int, default=0)
+    parser.add_argument('--epoch_test', type=int, default=1, help='0: skip the per-epoch test loss (printed only, unused)')
     parser.add_argument('--save_outputs', type=int, default=0)
     parser.add_argument('--metrics_path', type=str, default='metrics.jsonl')
 
