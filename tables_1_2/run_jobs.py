@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -15,12 +16,14 @@ def run(job):
     log, done = LOGS / f"{job['id']}.log", LOGS / f"{job['id']}.done"
     if done.exists():
         return job["id"], "skipped"
+    checkpoints = CODE / "checkpoints" / job["id"]
     start = time.time()
     with open(log, "w") as out:
-        # PYTHONUNBUFFERED: write log lines as they come, so `tail -f` shows live progress.
         env = {**os.environ, "PYTHONUNBUFFERED": "1"}
-        code = subprocess.run(job["cmd"], shell=True, cwd=CODE, env=env, stdout=out,
+        cmd = f"{job['cmd']} --checkpoints {checkpoints}/"
+        code = subprocess.run(cmd, shell=True, cwd=CODE, env=env, stdout=out,
                               stderr=subprocess.STDOUT).returncode
+    shutil.rmtree(checkpoints, ignore_errors=True)
     minutes = (time.time() - start) / 60
     if code == 0:
         done.write_text(f"{minutes:.1f} min\n")
