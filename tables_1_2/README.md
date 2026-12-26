@@ -52,4 +52,4 @@ On top of the changes listed in `tables_3_4/README.md`:
 
 - The paper (arXiv v3) only gives averages over the 4 horizons, so `compare.py` compares averages.
 - `--n_heads`, `--d_ff`, `--dropout` and `--enc_in` appear in the authors' scripts but are not used by the CALF model for forecasting.
-- ETTm2 uses a learning rate of 0.0001 in the authors' script, while the paper states 0.0005 for all datasets.
+- The authors' scripts use a learning rate of 0.0001 for ETTm2 and 0.001 for M4, while the paper states 0.0005 for all datasets. The `paper` runs use 0.0005 everywhere; the `code` runs keep the script values.

@@ -12,7 +12,9 @@ METRICS = "../../tables_1_2/results/raw/metrics.jsonl"
 # Loss weights: the code's defaults vs the values written in the paper.
 WEIGHTS = {
     "code": {"feature_w": 0.01, "output_w": 1.0},
-    "paper": {"feature_w": 1.0, "output_w": 0.01},
+    # Paper settings: loss weights lambda1 = 1, lambda2 = 0.01 and learning rate 0.0005 for every dataset
+    # (the scripts use 0.0001 for ETTm2 and 0.001 for M4).
+    "paper": {"feature_w": 1.0, "output_w": 0.01, "learning_rate": 0.0005},
 }
 
 COMMON = {
